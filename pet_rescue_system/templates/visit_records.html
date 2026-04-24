@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3><i class="fas fa-clipboard-check"></i> 回访记录</h3>
+        {% if session.user_type == 'admin' %}
+    <a href="{{ url_for('admin_applications') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left"></i> 返回
+    </a>
+{% else %}
+    <a href="{{ url_for('applications_manage') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left"></i> 返回
+    </a>
+{% endif %}
+    </div>
+    
+    <!-- 申请信息 -->
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h5>领养信息</h5>
+        </div>
+        <div class="card-body">
+           <p><strong>宠物：</strong> {{ application.pet_name }}（{{ application.pet_type }}）</p>
+<p><strong>领养人：</strong> {{ application.real_name }}</p>
+<p><strong>申请编号：</strong> {{ application.application_no }}</p>
+        </div>
+    </div>
+    
+    <!-- 添加回访记录 - 仅救助站可见 -->
+{% if session.user_type != 'admin' %}
+<div class="card mb-4">
+    <div class="card-header text-white" style="background: #27ae60;">
+        <h5><i class="fas fa-plus"></i> 添加回访记录</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_visit_record', app_id=application[0]) }}">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">回访日期 <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" name="visit_date" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">回访方式 <span class="text-danger">*</span></label>
+                    <select class="form-select" name="visit_type" required>
+                        <option value="电话回访">电话回访</option>
+                        <option value="上门回访">上门回访</option>
+                        <option value="视频回访">视频回访</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">回访人员 <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="staff_name" required>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">宠物状况 <span class="text-danger">*</span></label>
+                <select class="form-select" name="pet_condition" required>
+                    <option value="非常好">非常好</option>
+                    <option value="良好">良好</option>
+                    <option value="一般">一般</option>
+                    <option value="需要关注">需要关注</option>
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">领养人反馈</label>
+                <textarea class="form-control" name="adopter_feedback" rows="2"></textarea>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">回访结果 <span class="text-danger">*</span></label>
+                    <select class="form-select" name="visit_result" required>
+                        <option value="满意">满意</option>
+                        <option value="基本满意">基本满意</option>
+                        <option value="需要跟进">需要跟进</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">下次回访日期</label>
+                    <input type="date" class="form-control" name="next_visit_date">
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">备注</label>
+                <textarea class="form-control" name="remarks" rows="2"></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-save"></i> 保存回访记录
+            </button>
+        </form>
+    </div>
+</div>
+{% endif %}
+    <!-- 历史回访记录 -->
+    <div class="card">
+        <div class="card-header bg-secondary text-white">
+            <h5><i class="fas fa-history"></i> 历史回访记录</h5>
+        </div>
+        <div class="card-body">
+            {% if records %}
+                {% for record in records %}
+                <div class="border p-3 mb-3 rounded">
+                    <p><strong>回访日期：</strong> {{ record[3] }} | <strong>回访方式：</strong> {{ record[4] }}</p>
+                    <p><strong>宠物状况：</strong> {{ record[5] }}</p>
+                    <p><strong>领养人反馈：</strong> {{ record[6] or '无' }}</p>
+                    <p><strong>回访结果：</strong> {{ record[7] }}</p>
+                    <p><strong>回访人员：</strong> {{ record[9] }}</p>
+                    {% if record[8] %}
+                    <p><strong>下次回访：</strong> {{ record[8] }}</p>
+                    {% endif %}
+                    {% if record[10] %}
+                    <p><strong>备注：</strong> {{ record[10] }}</p>
+                    {% endif %}
+                    <small class="text-muted">记录时间：{{ record[11] }}</small>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">暂无回访记录</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

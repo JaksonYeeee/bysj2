@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h3 class="mb-4"><i class="fas fa-clipboard-list"></i> 所有领养申请记录</h3>
+    
+    <!-- 筛选栏 -->
+    <div class="row mb-3">
+        <div class="col-md-3">
+            <select class="form-select" id="statusFilter">
+                <option value="all">全部状态</option>
+                <option value="pending">待处理</option>
+                <option value="interview">面试中</option>
+                <option value="approved">已通过</option>
+                <option value="completed">已完成</option>
+                <option value="rejected">已拒绝</option>
+                <option value="revoked">已撤回</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="text" class="form-control" id="searchInput" placeholder="搜索申请人/宠物/救助站">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary" onclick="filterApplications()">搜索</button>
+            <button class="btn btn-outline-secondary" onclick="resetFilter()">重置</button>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover" id="applicationTable">
+            <thead class="table-light">
+                <tr>
+                    <th>申请编号</th><th>宠物</th><th>申请人</th><th>救助站</th>
+                    <th>申请时间</th><th>状态</th><th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr class="app-row" data-status="{{ app.application_status }}">
+                    <td>{{ app.application_no }}</td>
+                    <td>{{ app.pet_name }}（{{ app.pet_type }} - {{ app.breed }}）</td>
+                    <td>{{ app.applicant_name }}<br><small class="text-muted">{{ app.phone }}</small></td>
+                    <td>{{ app.station_name }}</td>
+                    <td>{{ app.apply_time[:16] }}</td>
+                    <td>
+                        <span class="badge 
+                            {% if app.application_status == 'pending' %}bg-warning
+                            {% elif app.application_status == 'interview' %}bg-info
+                            {% elif app.application_status == 'approved' %}bg-primary
+                            {% elif app.application_status == 'completed' %}bg-success
+                            {% elif app.application_status == 'rejected' %}bg-secondary
+                            {% elif app.application_status == 'revoked' %}bg-danger
+                            {% else %}bg-secondary{% endif %}">
+                            {% if app.application_status == 'pending' %}待处理
+                            {% elif app.application_status == 'interview' %}面试中
+                            {% elif app.application_status == 'approved' %}已通过
+                            {% elif app.application_status == 'completed' %}已完成
+                            {% elif app.application_status == 'rejected' %}已拒绝
+                            {% elif app.application_status == 'revoked' %}已撤回
+                            {% else %}{{ app.application_status }}{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('visit_records', app_id=app.id) }}" class="btn btn-sm btn-info">回访记录</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function filterApplications() {
+    var statusFilter = document.getElementById('statusFilter').value;
+    var searchText = document.getElementById('searchInput').value.toLowerCase();
+    var rows = document.querySelectorAll('#applicationTable .app-row');
+    
+    rows.forEach(function(row) {
+        var status = row.getAttribute('data-status');
+        var text = row.innerText.toLowerCase();
+        
+        var statusMatch = (statusFilter === 'all' || status === statusFilter);
+        var searchMatch = (searchText === '' || text.includes(searchText));
+        
+        if (statusMatch && searchMatch) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+function resetFilter() {
+    document.getElementById('statusFilter').value = 'all';
+    document.getElementById('searchInput').value = '';
+    var rows = document.querySelectorAll('#applicationTable .app-row');
+    rows.forEach(function(row) {
+        row.style.display = '';
+    });
+}
+</script>
+{% endblock %}

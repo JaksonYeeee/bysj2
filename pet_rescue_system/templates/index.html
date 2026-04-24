@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4"><i class="fas fa-paw"></i> 宠物救助领养</h1>
+        <p class="lead">爱心宠物救助领养平台 | 给流浪的它们一个温暖的家</p>
+        
+        {% if session.user_type == 'station' %}
+            <a href="{{ url_for('add_pet') }}" class="btn btn-light btn-lg mt-3">
+                <i class="fas fa-plus-circle"></i> 发布宠物
+            </a>
+        {% elif session.user_type == 'admin' %}
+            <a href="{{ url_for('admin') }}" class="btn btn-light btn-lg mt-3">
+                <i class="fas fa-cog"></i> 后台管理
+            </a>
+        {% elif session.user_type == 'adopter' %}
+            <a href="{{ url_for('pets') }}" class="btn btn-light btn-lg mt-3">
+                <i class="fas fa-search"></i> 寻找宠物
+            </a>
+            <button class="btn btn-outline-light btn-lg mt-3 ms-2" onclick="alert('您已经登录了！')">
+                <i class="fas fa-user-plus"></i> 成为领养人
+            </button>
+        {% else %}
+            <a href="{{ url_for('pets') }}" class="btn btn-light btn-lg mt-3">
+                <i class="fas fa-search"></i> 寻找宠物
+            </a>
+            <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg mt-3 ms-2">
+                <i class="fas fa-user-plus"></i> 成为领养人
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container">
+    <!-- 最新待领养宠物 -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h3 class="mb-4"><i class="fas fa-paw" style="color: #e74c3c;"></i> 最新待领养宠物</h3>
+        </div>
+        {% for pet in pets %}
+        <div class="col-md-4 mb-4">
+            <div class="card pet-card">
+                {% if pet[12] %}
+                <img src="{{ pet[12] }}" class="card-img-top" alt="{{ pet[2] }}" style="height: 180px; object-fit: cover; border-radius: 15px 15px 0 0;">
+                {% else %}
+                <div class="bg-light text-center py-3" style="border-radius: 15px 15px 0 0;">
+                    <i class="fas fa-camera fa-2x text-muted"></i>
+                    <p class="text-muted small">暂无照片</p>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="card-title mb-0">{{ pet[2] }}</h5>
+                        <span class="badge status-badge-available">待领养</span>
+                    </div>
+                    <p class="card-text">
+                        <i class="fas fa-tag"></i> {{ pet[3] }} · {{ pet[4] }}<br>
+                        <i class="fas fa-venus-mars"></i> {{ pet[7] }} · 
+                        {% if pet[5] and pet[5] > 0 %}{{ pet[5] }}岁{% endif %}
+                        {% if pet[6] and pet[6] > 0 %}{{ pet[6] }}个月{% endif %}<br>
+                        <i class="fas fa-palette"></i> {{ pet[8] }}<br>
+                        <i class="fas fa-heartbeat"></i> {{ pet[9] }}<br>
+                        <i class="fas fa-map-marker-alt"></i> {{ pet[13] }}
+                    </p>
+                   <a href="{{ url_for('pet_detail', pet_id=pet[0]) }}" class="btn btn-morandi-blue btn-sm w-100">查看详情</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- 最新领养案例 -->
+    {% if adopted_cases %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h3 class="mb-4"><i class="fas fa-heart" style="color: #e74c3c;"></i> 最新领养案例</h3>
+            <p class="text-muted mb-4">恭喜这些毛孩子找到了温暖的家 🏠</p>
+        </div>
+        {% for case in adopted_cases %}
+        <div class="col-md-4 mb-4">
+            <div class="card pet-card h-100">
+                {% if case[3] %}
+                <img src="{{ case[3] }}" alt="{{ case[0] }}" style="width: 100%; height: 180px; object-fit: cover; border-radius: 15px 15px 0 0;">
+                {% else %}
+                <div class="bg-light text-center py-4" style="border-radius: 15px 15px 0 0;">
+                    <i class="fas fa-paw fa-3x text-muted"></i>
+                </div>
+                {% endif %}
+                <div class="card-body text-center">
+                    <h5 class="card-title">{{ case[0] }}</h5>
+                    <p class="card-text">
+                        <i class="fas fa-tag"></i> {{ case[1] }} · {{ case[2] }}<br>
+                        <i class="fas fa-building"></i> {{ case[5] }}<br>
+                        <i class="fas fa-calendar-check"></i> 领养时间：{{ case[4] }}
+                    </p>
+                    <span class="badge bg-success">已找到温暖的家 ❤️</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- 统计数据（移到最后） -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h3 class="mb-4 text-center"><i class="fas fa-chart-line"></i> 平台数据</h3>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center p-3">
+                <i class="fas fa-dog fa-3x" style="color: #e74c3c;"></i>
+                <h3 class="mt-2">{{ stats.total_pets }}</h3>
+                <p>待领养宠物</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center p-3">
+                <i class="fas fa-home fa-3x" style="color: #27ae60;"></i>
+                <h3 class="mt-2">{{ stats.total_adopted }}</h3>
+                <p>成功领养</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center p-3">
+                <i class="fas fa-building fa-3x" style="color: #3498db;"></i>
+                <h3 class="mt-2">{{ stats.total_stations }}</h3>
+                <p>救助站点</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mb-4">
+        <a href="{{ url_for('pets') }}" class="btn btn-outline-primary btn-lg">
+            查看更多待领养宠物 <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+</div>
+{% endblock %}

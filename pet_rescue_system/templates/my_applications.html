@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h3 class="mb-4"><i class="fas fa-clipboard-list"></i> 我的领养申请</h3>
+
+    {% if applications %}
+    <div class="row">
+        {% for app in applications %}
+        <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                {% set status_class = 'bg-secondary' %}
+                {% if app.application_status == 'pending' %}
+                    {% set status_class = 'bg-warning' %}
+                {% elif app.application_status == 'interview' %}
+                    {% set status_class = 'bg-info' %}
+                {% elif app.application_status == 'approved' %}
+                    {% set status_class = 'bg-primary' %}
+                {% elif app.application_status == 'completed' %}
+                    {% set status_class = 'bg-success' %}
+                {% elif app.application_status == 'rejected' %}
+                    {% set status_class = 'bg-secondary' %}
+                {% endif %}
+
+                <div class="card-header {{ status_class }} text-white">
+                    <strong>{{ app.application_no }}</strong>
+                    <span class="float-end">{{ app.application_status }}</span>
+                </div>
+                <div class="card-body">
+                    <p><strong>宠物：</strong> {{ app.pet_name }}<br><small class="text-muted">{{ app.pet_type }} - {{ app.breed }}</small></p>
+                    <p><strong>救助站：</strong> {{ app.station_name }}</p>
+                    <p><strong>申请时间：</strong><br>{{ app.apply_time[:16] }}</p>
+                    <p><strong>领养原因：</strong><br>{{ app.apply_reason[:40] }}{% if app.apply_reason|length > 40 %}...{% endif %}</p>
+                    
+                    {% if app.interview_date %}
+                    <p class="text-info"><strong>📅 面试时间：</strong><br>{{ app.interview_date }}</p>
+                    {% endif %}
+                    
+                    {% if app.reject_reason %}
+                    <p class="text-danger"><strong>拒绝原因：</strong><br>{{ app.reject_reason[:50] }}</p>
+                    {% endif %}
+
+                    <div class="mt-3">
+                        {% if app.application_status == 'interview' and app.interview_status == 'pending' %}
+                            <button type="button" class="btn btn-success btn-sm" onclick="openAcceptModal('{{ app.id }}', '{{ app.interview_date }}')">接受面试</button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="openRejectInterviewModal('{{ app.id }}')">拒绝面试</button>
+                        {% elif app.application_status == 'interview' and app.interview_status == 'accepted' %}
+                            <span class="text-success">✓ 已接受面试</span>
+                        {% elif app.application_status == 'interview' and app.interview_status == 'rejected' %}
+                            <span class="text-muted">已拒绝面试</span>
+                        {% endif %}
+
+                        {% if app.application_status == 'completed' %}
+                            <button type="button" class="btn btn-info btn-sm" onclick="openAdoptionNotice()">领养须知</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <div class="alert alert-info">暂无领养申请记录</div>
+    {% endif %}
+
+    <a href="{{ url_for('pets') }}" class="btn btn-primary">浏览更多宠物</a>
+</div>
+
+<script>
+function openAcceptModal(appId, originalDate) {
+    var originalDateTime = new Date(originalDate);
+    var minDate = new Date(originalDateTime.getTime() - 24 * 60 * 60 * 1000);
+    var maxDate = new Date(originalDateTime.getTime() + 24 * 60 * 60 * 1000);
+    
+    function formatDateTime(date) {
+        var year = date.getFullYear();
+        var month = String(date.getMonth() + 1).padStart(2, '0');
+        var day = String(date.getDate()).padStart(2, '0');
+        var hours = String(date.getHours()).padStart(2, '0');
+        var minutes = String(date.getMinutes()).padStart(2, '0');
+        return year + '-' + month + '-' + day + 'T' + hours + ':' + minutes;
+    }
+    
+    var modalHtml = '<div id="acceptModal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:10000;">' +
+        '<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:white; padding:20px; border-radius:15px; width:400px;">' +
+        '<h5>接受面试</h5>' +
+        '<form method="POST" action="/respond_interview/' + appId + '">' +
+        '<input type="hidden" name="response" value="accept">' +
+        '<div class="mb-3">' +
+        '<label>原始面试时间：</label>' +
+        '<p class="text-info">' + originalDateTime.toString().slice(0, 21) + '</p>' +
+        '</div>' +
+        '<div class="mb-3">' +
+        '<label>调整面试时间（可选）</label>' +
+        '<input type="datetime-local" class="form-control" name="new_date" min="' + formatDateTime(minDate) + '" max="' + formatDateTime(maxDate) + '">' +
+        '<small class="text-muted">只能调整前后24小时内</small>' +
+        '</div>' +
+        '<button type="submit" class="btn btn-success">确认接受</button>' +
+        '<button type="button" class="btn btn-secondary" onclick="closeAcceptModal()">取消</button>' +
+        '</form>' +
+        '</div>' +
+        '</div>';
+    
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+}
+
+function closeAcceptModal() {
+    var modal = document.getElementById('acceptModal');
+    if (modal) modal.remove();
+}
+
+function openRejectInterviewModal(appId) {
+    if (confirm('拒绝面试后申请将被撤回，宠物将重新变为待领养状态。确定吗？')) {
+        var form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/respond_interview/' + appId;
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'response';
+        input.value = 'reject';
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+function openAdoptionNotice() {
+    var modalHtml = '<div id="noticeModal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:10000;">' +
+        '<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:white; padding:25px; border-radius:15px; width:450px;">' +
+        '<h4 class="text-info">领养须知</h4><hr>' +
+        '<ul>' +
+        '<li>我们会在领养后的三个月内不定时进行回访（电话或上门）</li>' +
+        '<li>请确保宠物得到妥善照顾（定时喂食、医疗保健、安全环境）</li>' +
+        '<li>如发现虐待、遗弃或欺骗行为，将撤回领养资格并收回宠物</li>' +
+        '</ul>' +
+        '<button type="button" class="btn btn-primary w-100" onclick="closeNoticeModal()">我已知晓并承诺遵守</button>' +
+        '</div>' +
+        '</div>';
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+}
+
+function closeNoticeModal() {
+    var modal = document.getElementById('noticeModal');
+    if (modal) modal.remove();
+}
+</script>
+{% endblock %}

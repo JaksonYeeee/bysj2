@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宠物救助领养管理系统</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-image: url('/static/bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* 半透明遮罩层 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.75);
+            z-index: -1;
+        }
+
+        /* 卡片和内容区域半透明背景 */
+        .card, .filter-sidebar {
+            background-color: rgba(255, 255, 255, 0.92) !important;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Hero区域半透明 */
+        .hero-section {
+          background: linear-gradient(135deg, rgba(236, 190, 105, 0.9) 0%, rgba(204, 73, 59, 0.9) 100%);
+          color: white;
+          padding: 60px 0;
+          margin-bottom: 40px;
+          border-radius: 0;
+        }
+
+        /* 导航栏 */
+        .navbar-dark {
+            background-color: rgba(44, 62, 80, 0.95) !important;
+        }
+        /* 页面容器 - 让页脚始终在底部 */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.container {
+    flex: 1;
+}
+
+        /* 页脚 */
+        .footer {
+            background: rgba(44, 62, 80, 0.95);
+            color: #eee;
+            padding: 30px 0;
+            margin-top: 50px;
+            border-radius: 50px 50px 0 0;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        .navbar-brand i {
+            margin-right: 8px;
+            color: #e74c3c;
+        }
+       .card {
+    border: none;
+    border-radius: 20px !important;
+    transition: transform 0.3s, box-shadow 0.3s;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+}
+.card-header {
+    border-radius: 0 !important;
+}
+        .btn {
+            border-radius: 30px;
+            padding: 8px 20px;
+            font-weight: 500;
+        }
+        .btn-primary {
+            background-color: #e74c3c;
+            border-color: #e74c3c;
+        }
+        .btn-primary:hover {
+            background-color: #c0392b;
+            border-color: #c0392b;
+        }
+        .btn-success {
+            background-color: #27ae60;
+            border-color: #27ae60;
+        }
+        .btn-warning {
+            background-color: #f39c12;
+            border-color: #f39c12;
+            color: white;
+        }
+        .badge {
+            border-radius: 30px;
+            padding: 5px 12px;
+        }
+        input, select, textarea {
+            border-radius: 12px !important;
+            padding: 10px 15px;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #e74c3c !important;
+            box-shadow: 0 0 0 0.2rem rgba(231,76,60,0.25) !important;
+        }
+        .alert {
+            border-radius: 15px;
+            border: none;
+        }
+        .pet-card {
+            height: 100%;
+        }
+        .status-badge-available { background-color: #a7f0c5; color: white; }
+        .status-badge-pending { background-color: #f6d080; color: white; }
+        .status-badge-adopted { background-color: #9bb2b4; color: white; }
+        .status-badge-approved { background-color: #6ab6e8; color: white; }
+        .status-badge-rejected { background-color: #e74c3c; color: white; }
+        .status-badge-interview { background-color: #e4b8f5; color: white; }
+        .status-badge-completed { background-color: #3fae98; color: white; }
+        /* 订单卡片头部颜色 */
+.bg-warning { background-color: #E8D5B7 !important; color: #5D4E3C !important; }
+.bg-info { background-color: #C5D5C5 !important; color: #4A5B4A !important; }
+.bg-primary { background-color: #B8D0DC !important; color: #3A5A6E !important; }
+.bg-success { background-color: #C4D4C8 !important; color: #4A6B4A !important; }
+.bg-secondary { background-color: #D4C4C4 !important; color: #6B4A4A !important; }
+.bg-danger { background-color: #D0C4D4 !important; color: #5A4A6B !important; }
+.btn-morandi {
+    background-color: #afd8c0 !important;
+    border: none !important;
+    color: #4A6B4A !important;
+}
+.btn-morandi:hover {
+    background-color: #9ac4ae !important;
+    color: #3A5B3A !important;
+}
+.btn-morandi-blue {
+    background-color: #B8D0DC !important;
+    border: none !important;
+    color: #3A5A6E !important;
+}
+.btn-morandi-blue:hover {
+    background-color: #A0C0D0 !important;
+    color: #2A4A5E !important;
+}
+        .filter-sidebar {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+        }
+        .rating-star {
+            color: #f39c12;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fas fa-paw"></i> 爱心宠物救助
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}"><i class="fas fa-home"></i> 首页</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('pets') }}"><i class="fas fa-dog"></i> 待领养宠物</a></li>
+                    {% if 'user_id' in session %}
+                        {% if session.user_type == 'adopter' %}
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('my_applications') }}"><i class="fas fa-clipboard-list"></i> 我的申请</a></li>
+                        {% elif session.user_type == 'station' %}
+                            <li class="nav-item"><a class="nav-link" href="{{ url_for('applications_manage') }}"><i class="fas fa-tasks"></i> 申请管理</a></li>
+                        {% elif session.user_type == 'admin' %}
+    <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_applications') }}"><i class="fas fa-clipboard-list"></i> 所有申请</a></li>
+                        {% endif %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                <i class="fas fa-user"></i> 
+                                {% if session.user_type == 'station' %}
+                                    {{ session.username }}（{{ session.station_name }}）
+                                {% elif session.user_type == 'admin' %}
+                                    {{ session.username }}（系统管理员）
+                                {% else %}
+                                    {{ session.username }}
+                                {% endif %}
+                                <span class="badge bg-secondary">{{ session.user_type }}</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{{ url_for('profile') }}"><i class="fas fa-user-edit"></i> 个人中心</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> 退出登录</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link btn btn-outline-light btn-sm" href="{{ url_for('login') }}">登录</a></li>
+                        <li class="nav-item"><a class="nav-link btn btn-primary btn-sm ms-2" href="{{ url_for('register') }}">注册</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    {% block content %}{% endblock %}
+
+    <footer class="footer">
+        <div class="container text-center">
+            <p><i class="fas fa-heart" style="color: #e74c3c;"></i> 领养代替购买，用爱终止流浪 <i class="fas fa-heart" style="color: #e74c3c;"></i></p>
+            <p><small>© 2026 爱心宠物救助领养平台 | 客服热线：400-888-9999</small></p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

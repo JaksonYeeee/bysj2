@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; margin-top: 30px;">
+    <div class="card shadow">
+        <div class="card-header text-white" style="background: #afd8c0;">
+            <h4><i class="fas fa-plus-circle"></i> 发布待领养宠物</h4>
+        </div>
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">宠物名称</label>
+                        <input type="text" class="form-control" name="pet_name" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">宠物类型</label>
+                        <select class="form-select" name="pet_type" required>
+                            <option value="狗狗">狗狗</option>
+                            <option value="猫猫">猫猫</option>
+                            <option value="兔子">兔子</option>
+                            <option value="仓鼠">仓鼠</option>
+                            <option value="鸟类">鸟类</option>
+                            <option value="乌龟">乌龟</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">品种</label>
+                        <input type="text" class="form-control" name="breed" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">年龄（岁）</label>
+                        <input type="number" class="form-control" name="age" value="0" min="0">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">年龄（月）</label>
+                        <input type="number" class="form-control" name="age_month" value="0" min="0" max="11">
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">性别</label>
+                        <select class="form-select" name="gender" required>
+                            <option value="公">公</option>
+                            <option value="母">母</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">体型</label>
+                        <select class="form-select" name="size" required>
+                            <option value="小型">小型</option>
+                            <option value="中型">中型</option>
+                            <option value="大型">大型</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">毛色</label>
+                        <input type="text" class="form-control" name="color" required>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">健康状况</label>
+                        <select class="form-select" name="health_status" required>
+                            <option value="健康">健康</option>
+                            <option value="良好">良好</option>
+                            <option value="需观察">需观察</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">疫苗接种</label>
+                        <select class="form-select" name="vaccination" required>
+                            <option value="已接种">已接种</option>
+                            <option value="部分接种">部分接种</option>
+                            <option value="未接种">未接种</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">绝育情况</label>
+                    <select class="form-select" name="sterilization" required>
+                        <option value="已绝育">已绝育</option>
+                        <option value="未绝育">未绝育</option>
+                        <option value="未知">未知</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">性格特点</label>
+                    <input type="text" class="form-control" name="personality" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">详细描述</label>
+                    <textarea class="form-control" name="description" rows="3"></textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">宠物照片</label>
+                    <input type="file" class="form-control" name="image" accept="image/png, image/jpeg, image/jpg, image/gif">
+                    <small class="text-muted">支持 jpg、png、gif 格式，大小不超过16MB</small>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">救助故事</label>
+                    <textarea class="form-control" name="rescue_story" rows="3" required></textarea>
+                </div>
+                <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-success flex-grow-1">
+        <i class="fas fa-check"></i> 发布宠物信息
+    </button>
+    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left"></i> 返回
+    </a>
+</div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <!-- 筛选侧边栏 -->
+        <div class="col-md-3">
+            <div class="filter-sidebar">
+                <h5><i class="fas fa-filter"></i> 筛选条件</h5>
+                <form method="GET" id="filterForm">
+                    <div class="mb-3">
+                        <label class="form-label">宠物类型</label>
+                        <select class="form-select" name="pet_type" id="pet_type">
+                            <option value="">全部</option>
+                            <option value="狗狗" {% if selected_type=='狗狗' %}selected{% endif %}>狗狗</option>
+                            <option value="猫猫" {% if selected_type=='猫猫' %}selected{% endif %}>猫猫</option>
+                            <option value="兔子" {% if selected_type=='兔子' %}selected{% endif %}>兔子</option>
+                            <option value="仓鼠" {% if selected_type=='仓鼠' %}selected{% endif %}>仓鼠</option>
+                            <option value="鸟类" {% if selected_type=='鸟类' %}selected{% endif %}>鸟类</option>
+                            <option value="乌龟" {% if selected_type=='乌龟' %}selected{% endif %}>乌龟</option>
+                            <option value="其他" {% if selected_type=='其他' %}selected{% endif %}>其他</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">品种</label>
+                        <select class="form-select" name="breed" id="breed">
+                            <option value="">全部</option>
+                            {% if breeds %}
+                                {% for breed in breeds %}
+                                <option value="{{ breed[0] }}" data-type="{{ breed[1] }}" {% if selected_breed==breed[0] %}selected{% endif %}>{{ breed[0] }}</option>
+                                {% endfor %}
+                            {% endif %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">年龄范围（岁）</label>
+                        <div class="row">
+                            <div class="col-6">
+                                <input type="number" class="form-control" name="age_min" placeholder="最小" 
+                                       value="{{ age_min if age_min else '' }}" min="0">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" class="form-control" name="age_max" placeholder="最大" 
+                                       value="{{ age_max if age_max else '' }}" min="0">
+                            </div>
+                        </div>
+                    </div>
+                    {# 救助站专属：只看自己的宠物 #}
+{% if session.user_type == 'station' %}
+<div class="mb-3">
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" name="my_pets_only" id="my_pets_only" value="1" {% if my_pets_only %}checked{% endif %}>
+        <label class="form-check-label" for="my_pets_only">
+            只看我发布的宠物
+        </label>
+    </div>
+</div>
+{% endif %}
+                    
+                    <button type="submit" class="btn btn-morandi-blue w-100">筛选</button>
+                    <a href="{{ url_for('pets') }}" class="btn btn-outline-secondary w-100 mt-2">重置</a>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 宠物列表 -->
+        <div class="col-md-9">
+           <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="fas fa-paw"></i> 待领养宠物列表</h3>
+</div>
+            
+            {% if pets %}
+            <div class="row">
+                {% for pet in pets %}
+                <div class="col-md-6 mb-4">
+                    <div class="card pet-card h-100">
+                        {% if pet[12] %}
+                        <img src="{{ pet[12] }}" class="card-img-top" alt="{{ pet[2] }}" style="height: 200px; object-fit: cover; border-radius: 15px 15px 0 0;">
+                        {% else %}
+                        <div class="bg-light text-center py-4" style="border-radius: 15px 15px 0 0;">
+                            <i class="fas fa-camera fa-3x text-muted"></i>
+                            <p class="text-muted small">暂无照片</p>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h5 class="card-title">{{ pet[2] }}</h5>
+                                <span class="badge 
+                                    {% if pet[11] == 'available' %}bg-success
+                                    {% elif pet[11] == 'pending' %}bg-warning
+                                    {% else %}bg-secondary{% endif %}">
+                                    {% if pet[11] == 'available' %}待领养
+                                    {% elif pet[11] == 'pending' %}申请中
+                                    {% else %}{{ pet[11] }}{% endif %}
+                                </span>
+                            </div>
+                            <p class="card-text mt-2">
+                                <i class="fas fa-tag"></i> {{ pet[3] }} · {{ pet[4] }}<br>
+                                <i class="fas fa-venus-mars"></i> {{ pet[7] }} · 
+                                {% if pet[5] and pet[5] > 0 %}{{ pet[5] }}岁{% endif %}
+                                {% if pet[6] and pet[6] > 0 %}{{ pet[6] }}个月{% endif %}<br>
+                                <i class="fas fa-palette"></i> {{ pet[8] }}<br>
+                                <i class="fas fa-heartbeat"></i> {{ pet[9] }}<br>
+                                <i class="fas fa-map-marker-alt"></i> {{ pet[13] }}
+                            </p>
+                            {% if pet[11] == 'available' %}
+                            <a href="{{ url_for('pet_detail', pet_id=pet[0]) }}" class="btn btn-morandi-blue btn-sm w-100">查看详情</a>
+                            {% else %}
+                            <button class="btn btn-secondary btn-sm w-100" disabled>暂不可查看</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> 暂无待领养宠物
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.filter-sidebar {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+.pet-card {
+    border: none;
+    border-radius: 20px;
+    transition: transform 0.3s, box-shadow 0.3s;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+.pet-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+}
+</style>
+
+<script>
+// 二级联动：根据宠物类型筛选品种
+function filterBreeds() {
+    var petType = document.getElementById('pet_type').value;
+    var breedSelect = document.getElementById('breed');
+    var options = breedSelect.options;
+    
+    for (var i = 0; i < options.length; i++) {
+        var option = options[i];
+        var optionType = option.getAttribute('data-type');
+        
+        if (option.value === '') {
+            // "全部"选项始终显示
+            option.style.display = '';
+        } else if (petType === '' || optionType === petType) {
+            option.style.display = '';
+        } else {
+            option.style.display = 'none';
+        }
+    }
+    
+    // 重置选中的值
+    breedSelect.value = '';
+}
+
+// 绑定事件
+document.getElementById('pet_type').addEventListener('change', filterBreeds);
+// 页面加载时执行一次
+document.addEventListener('DOMContentLoaded', filterBreeds);
+</script>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="max-width: 1000px; margin-top: 30px;">
+    <div class="card shadow">
+        <div class="card-header text-white" style="background: #e74c3c;">
+            <h4><i class="fas fa-paw"></i> 宠物详情</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <!-- 左侧：宠物图片 -->
+                <div class="col-md-4">
+                    {% if pet[16] %}
+                    <div class="card mb-3">
+                        <img src="{{ pet[16] }}" class="card-img-top" alt="{{ pet[3] }}" style="border-radius: 15px;">
+                    </div>
+                    {% else %}
+                    <div class="card mb-3 text-center bg-light">
+                        <div class="card-body">
+                            <i class="fas fa-camera fa-4x text-muted"></i>
+                            <p class="text-muted mt-2">暂无照片</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- 救助站信息 -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-info text-white">
+                            <i class="fas fa-building"></i> 救助站信息
+                        </div>
+                        <div class="card-body">
+                            <h5>{{ pet[21] }}</h5>
+                            <p>
+                                <i class="fas fa-map-marker-alt"></i> {{ pet[22] }}<br>
+                                <i class="fas fa-phone"></i> {{ pet[23] }}<br>
+                                <i class="fas fa-info-circle"></i> {{ pet[24] }}<br>
+                                
+                            </p>
+                        </div>
+                    </div>
+                    
+                    {% if session.user_type == 'adopter' %}
+                        <a href="{{ url_for('apply_adopt', pet_id=pet[0]) }}" class="btn btn-success w-100 mt-2 btn-lg">
+                            <i class="fas fa-heart"></i> 申请领养
+                        </a>
+                    {% elif not session.user_id %}
+                        <a href="{{ url_for('login') }}" class="btn btn-primary w-100 mt-2">
+                            <i class="fas fa-sign-in-alt"></i> 登录后申请领养
+                        </a>
+                    {% else %}
+                        <div class="alert alert-info mt-2">
+                            <i class="fas fa-info-circle"></i> 您是救助站/管理员，不能申请领养
+                        </div>
+                    {% endif %}
+
+                    <!-- 编辑按钮（仅发布该宠物的救助站可见，且宠物为待领养状态） -->
+{% if session.user_type == 'station' and session.station_id == pet[2] and pet[18] == 'available' %}
+    <a href="{{ url_for('edit_pet', pet_id=pet[0]) }}" class="btn btn-warning w-100 mt-2">
+        <i class="fas fa-edit"></i> 编辑宠物信息
+    </a>
+{% endif %}
+                    <!-- 删除按钮 -->
+{% if session.user_type == 'station' and session.station_id == pet[2] and pet[18] == 'available' %}
+    <button type="button" class="btn btn-danger w-100 mt-2" onclick="confirmDelete({{ pet[0] }})">
+        <i class="fas fa-trash"></i> 删除宠物
+    </button>
+{% endif %}
+                    <a href="{{ url_for('pets') }}" class="btn btn-outline-secondary w-100 mt-2">
+                        <i class="fas fa-arrow-left"></i> 返回列表
+                    </a>
+                </div>
+                
+                <!-- 右侧：宠物信息 -->
+                <div class="col-md-8">
+                    <h3>{{ pet[3] }} 
+                        {% if pet[19] == 'available' %}
+                            <span class="badge bg-success">待领养</span>
+                        {% elif pet[19] == 'pending' %}
+                            <span class="badge bg-warning">申请中</span>
+                        {% elif pet[19] == 'adopted' %}
+                            <span class="badge bg-secondary">已领养</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ pet[19] }}</span>
+                        {% endif %}
+                    </h3>
+                    
+                    <table class="table table-bordered mt-3">
+                        <tr><th width="120">宠物编号</th><td>{{ pet[1] }}</td></tr>
+                        <tr><th>宠物类型</th><td>{{ pet[4] }}</td></tr>
+                        <tr><th>品种</th><td>{{ pet[5] }}</td></tr>
+                        <tr><th>年龄</th><td>
+                            {% if pet[6] and pet[6] > 0 %}{{ pet[6] }}岁{% endif %}
+                            {% if pet[7] and pet[7] > 0 %}{{ pet[7] }}个月{% endif %}
+                        </td></tr>
+                        <tr><th>性别</th><td>{{ pet[8] }}</td></tr>
+                        <tr><th>体型</th><td>{{ pet[9] }}</td></tr>
+                        <tr><th>毛色</th><td>{{ pet[10] }}</td></tr>
+                        <tr><th>健康状况</th><td>{{ pet[11] }}</td></tr>
+                        <tr><th>疫苗接种</th><td>{{ pet[12] }}</td></tr>
+                        <tr><th>绝育情况</th><td>{{ pet[13] }}</td></tr>
+                        <tr><th>性格特点</th><td>{{ pet[14] }}</td></tr>
+                        <tr><th>详细描述</th><td>{{ pet[15] }}</td></tr>
+                        <tr><th>救助故事</th><td>{{ pet[17] }}</td></tr>
+                        <tr><th>救助日期</th><td>{{ pet[19] }}</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function confirmDelete(petId) {
+    if (confirm('确定要删除这只宠物吗？删除后无法恢复！')) {
+        window.location.href = '/delete_pet/' + petId;
+    }
+}
+</script>
+{% endblock %}

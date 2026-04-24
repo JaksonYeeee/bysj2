@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; margin-top: 30px;">
+    <div class="card shadow">
+        <div class="card-header text-white" style="background: #f39c12;">
+            <h4><i class="fas fa-edit"></i> 编辑宠物信息</h4>
+        </div>
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">宠物名称</label>
+                        <input type="text" class="form-control" name="pet_name" value="{{ pet[3] }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">宠物类型</label>
+                        <select class="form-select" name="pet_type" required>
+                            <option value="狗狗" {% if pet[4]=='狗狗' %}selected{% endif %}>狗狗</option>
+                            <option value="猫猫" {% if pet[4]=='猫猫' %}selected{% endif %}>猫猫</option>
+                            <option value="兔子" {% if pet[4]=='兔子' %}selected{% endif %}>兔子</option>
+                            <option value="仓鼠" {% if pet[4]=='仓鼠' %}selected{% endif %}>仓鼠</option>
+                            <option value="鸟类" {% if pet[4]=='鸟类' %}selected{% endif %}>鸟类</option>
+                            <option value="乌龟" {% if pet[4]=='乌龟' %}selected{% endif %}>乌龟</option>
+                            <option value="其他" {% if pet[4]=='其他' %}selected{% endif %}>其他</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">品种</label>
+                        <input type="text" class="form-control" name="breed" value="{{ pet[5] }}" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">年龄（岁）</label>
+                        <input type="number" class="form-control" name="age" value="{{ pet[6] }}" min="0">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">年龄（月）</label>
+                        <input type="number" class="form-control" name="age_month" value="{{ pet[7] }}" min="0" max="11">
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">性别</label>
+                        <select class="form-select" name="gender" required>
+                            <option value="公" {% if pet[8]=='公' %}selected{% endif %}>公</option>
+                            <option value="母" {% if pet[8]=='母' %}selected{% endif %}>母</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">体型</label>
+                        <select class="form-select" name="size" required>
+                            <option value="小型" {% if pet[9]=='小型' %}selected{% endif %}>小型</option>
+                            <option value="中型" {% if pet[9]=='中型' %}selected{% endif %}>中型</option>
+                            <option value="大型" {% if pet[9]=='大型' %}selected{% endif %}>大型</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">毛色</label>
+                        <input type="text" class="form-control" name="color" value="{{ pet[10] }}" required>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">健康状况</label>
+                        <select class="form-select" name="health_status" required>
+                            <option value="健康" {% if pet[11]=='健康' %}selected{% endif %}>健康</option>
+                            <option value="良好" {% if pet[11]=='良好' %}selected{% endif %}>良好</option>
+                            <option value="需观察" {% if pet[11]=='需观察' %}selected{% endif %}>需观察</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">疫苗接种</label>
+                        <select class="form-select" name="vaccination" required>
+                            <option value="已接种" {% if pet[12]=='已接种' %}selected{% endif %}>已接种</option>
+                            <option value="部分接种" {% if pet[12]=='部分接种' %}selected{% endif %}>部分接种</option>
+                            <option value="未接种" {% if pet[12]=='未接种' %}selected{% endif %}>未接种</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">绝育情况</label>
+                    <select class="form-select" name="sterilization" required>
+                        <option value="已绝育" {% if pet[13]=='已绝育' %}selected{% endif %}>已绝育</option>
+                        <option value="未绝育" {% if pet[13]=='未绝育' %}selected{% endif %}>未绝育</option>
+                        <option value="未知" {% if pet[13]=='未知' %}selected{% endif %}>未知</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">性格特点</label>
+                    <input type="text" class="form-control" name="personality" value="{{ pet[14] }}" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">详细描述</label>
+                    <textarea class="form-control" name="description" rows="3">{{ pet[15] }}</textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">当前照片</label>
+                    {% if pet[16] %}
+                        <div class="mb-2">
+                            <img src="{{ pet[16] }}" style="height: 100px; border-radius: 10px;">
+                        </div>
+                    {% else %}
+                        <p class="text-muted">暂无照片</p>
+                    {% endif %}
+                    <input type="file" class="form-control" name="image" accept="image/png, image/jpeg, image/jpg, image/gif">
+                    <small class="text-muted">留空则保留原照片</small>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">救助故事</label>
+                    <textarea class="form-control" name="rescue_story" rows="3" required>{{ pet[17] }}</textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-warning w-100">
+                    <i class="fas fa-save"></i> 保存修改
+                </button>
+                <a href="{{ url_for('pet_detail', pet_id=pet[0]) }}" class="btn btn-outline-secondary w-100 mt-2">
+                    取消
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h3 class="mb-4"><i class="fas fa-tasks"></i> 领养申请管理</h3>
+
+    {% if applications %}
+    <div class="row">
+        {% for app in applications %}
+        <div class="col-md-6 mb-3">
+            <div class="card h-100">
+                <div class="card-header
+                    {% if app.application_status == 'pending' %}bg-warning
+                    {% elif app.application_status == 'interview' %}bg-info
+                    {% elif app.application_status == 'approved' %}bg-primary
+                    {% elif app.application_status == 'completed' %}bg-success
+                    {% elif app.application_status == 'rejected' %}bg-secondary
+                    {% elif app.application_status == 'revoked' %}bg-danger
+                    {% else %}bg-secondary{% endif %} text-white">
+                    <strong>申请编号：{{ app.application_no }}</strong>
+                    <span class="float-end">
+                        状态：
+                        {% if app.application_status == 'pending' %}待处理
+                        {% elif app.application_status == 'interview' %}面试中
+                        {% elif app.application_status == 'approved' %}已通过
+                        {% elif app.application_status == 'completed' %}已完成
+                        {% elif app.application_status == 'rejected' %}已拒绝
+                        {% elif app.application_status == 'revoked' %}已撤回
+                        {% else %}{{ app.application_status }}{% endif %}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p><strong>宠物：</strong> {{ app.pet_name }}<br><small class="text-muted">{{ app.pet_type }} - {{ app.breed }}</small></p>
+                    <p><strong>申请人：</strong> {{ app.real_name }}<br><small class="text-muted">{{ app.phone }}</small></p>
+                    <p><strong>申请时间：</strong><br>{{ app.apply_time[:16] }}</p>
+                    <p><strong>领养原因：</strong><br>{{ app.apply_reason[:40] }}{% if app.apply_reason|length > 40 %}...{% endif %}</p>
+                    
+                    {% if app.interview_date %}
+                    <p class="text-info"><strong>📅 面试时间：</strong><br>{{ app.interview_date }}</p>
+                    {% endif %}
+
+                    <div class="mt-3">
+                        {% if app.application_status == 'pending' %}
+                            <button type="button" class="btn btn-info btn-sm" onclick="openInterviewModal('{{ app.id }}')">
+                                <i class="fas fa-calendar"></i> 安排面试
+                            </button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="openRejectModal('{{ app.id }}')">
+                                <i class="fas fa-times"></i> 拒绝
+                            </button>
+                        {% endif %}
+
+                        {% if app.application_status == 'interview' %}
+                            {% if app.interview_status == 'pending' %}
+                                <div class="alert alert-warning py-1 small">等待领养人确认...</div>
+                            {% elif app.interview_status == 'accepted' %}
+                                <form method="POST" action="{{ url_for('update_application', app_id=app.id) }}" style="display:inline;">
+                                    <input type="hidden" name="action" value="approve">
+                                    <button type="submit" class="btn btn-success btn-sm">面试通过</button>
+                                </form>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="openRejectModal('{{ app.id }}')">面试不通过</button>
+                            {% elif app.interview_status == 'rejected' %}
+                                <span class="text-muted">领养人已拒绝</span>
+                            {% endif %}
+                        {% endif %}
+
+                        {% if app.application_status == 'approved' %}
+                            <form method="POST" action="{{ url_for('update_application', app_id=app.id) }}" style="display:inline;">
+                                <input type="hidden" name="action" value="complete">
+                                <button type="submit" class="btn btn-success btn-sm">完成领养</button>
+                            </form>
+                        {% endif %}
+
+                        {% if app.application_status == 'completed' %}
+                            <a href="{{ url_for('visit_records', app_id=app.id) }}" class="btn btn-info btn-sm">回访记录</a>
+                            <button type="button" class="btn btn-warning btn-sm" onclick="openRevokeModal('{{ app.id }}')">撤回领养</button>
+                            {% if app.rating %}
+                                <p class="mt-2 small">领养人评价：{% for i in range(app.rating) %}⭐{% endfor %} {{ app.review }}</p>
+                            {% endif %}
+                        {% endif %}
+
+                        {% if app.application_status == 'rejected' and app.reject_reason %}
+                            <p class="text-danger small mt-2">拒绝原因：{{ app.reject_reason[:50] }}</p>
+                        {% endif %}
+
+                        {% if app.application_status == 'revoked' and app.reject_reason %}
+                            <p class="text-danger small mt-2">撤回原因：{{ app.reject_reason[:50] }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <div class="alert alert-info">暂无领养申请</div>
+    {% endif %}
+</div>
+
+<!-- 弹窗容器（保持不变） -->
+<div id="modalContainer"></div>
+
+<script>
+var modalHTML = '';
+
+{% for app in applications %}
+    modalHTML += '<div id="interviewModal{{ app.id }}" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999;">' +
+        '<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:white; padding:20px; border-radius:15px; width:400px;">' +
+        '<form method="POST" action="{{ url_for("update_application", app_id=app.id) }}">' +
+        '<h5>安排面试时间</h5>' +
+        '<input type="hidden" name="action" value="interview">' +
+        '<div class="mb-3">' +
+        '<label>面试时间 <span class="text-danger">*</span></label>' +
+        '<input type="datetime-local" class="form-control" name="interview_date" required>' +
+        '</div>' +
+        '<button type="submit" class="btn btn-primary">确定</button>' +
+        '<button type="button" class="btn btn-secondary" onclick="closeInterviewModal(\'{{ app.id }}\')">取消</button>' +
+        '</form>' +
+        '</div>' +
+        '</div>';
+
+    modalHTML += '<div id="rejectModal{{ app.id }}" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999;">' +
+        '<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:white; padding:20px; border-radius:15px; width:400px;">' +
+        '<form method="POST" action="{{ url_for("update_application", app_id=app.id) }}">' +
+        '<h5 class="text-danger">拒绝申请</h5>' +
+        '<input type="hidden" name="action" value="reject">' +
+        '<div class="mb-3">' +
+        '<label>拒绝原因 <span class="text-danger">*</span></label>' +
+        '<textarea class="form-control" name="reject_reason" rows="3" required></textarea>' +
+        '</div>' +
+        '<button type="submit" class="btn btn-danger">确认拒绝</button>' +
+        '<button type="button" class="btn btn-secondary" onclick="closeRejectModal(\'{{ app.id }}\')">取消</button>' +
+        '</form>' +
+        '</div>' +
+        '</div>';
+
+    modalHTML += '<div id="revokeModal{{ app.id }}" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999;">' +
+        '<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:white; padding:20px; border-radius:15px; width:400px;">' +
+        '<form method="POST" action="{{ url_for("update_application", app_id=app.id) }}">' +
+        '<h5 class="text-warning">撤回领养</h5>' +
+        '<input type="hidden" name="action" value="revoke">' +
+        '<div class="mb-3">' +
+        '<label>撤回原因 <span class="text-danger">*</span></label>' +
+        '<textarea class="form-control" name="revoke_reason" rows="3" required></textarea>' +
+        '</div>' +
+        '<div class="alert alert-warning small">撤回后，宠物将重新变为待领养状态</div>' +
+        '<button type="submit" class="btn btn-warning">确认撤回</button>' +
+        '<button type="button" class="btn btn-secondary" onclick="closeRevokeModal(\'{{ app.id }}\')">取消</button>' +
+        '</form>' +
+        '</div>' +
+        '</div>';
+{% endfor %}
+
+document.getElementById('modalContainer').innerHTML = modalHTML;
+
+function openInterviewModal(id) { document.getElementById('interviewModal' + id).style.display = 'block'; }
+function closeInterviewModal(id) { document.getElementById('interviewModal' + id).style.display = 'none'; }
+function openRejectModal(id) { document.getElementById('rejectModal' + id).style.display = 'block'; }
+function closeRejectModal(id) { document.getElementById('rejectModal' + id).style.display = 'none'; }
+function openRevokeModal(id) { document.getElementById('revokeModal' + id).style.display = 'block'; }
+function closeRevokeModal(id) { document.getElementById('revokeModal' + id).style.display = 'none'; }
+</script>
+{% endblock %}

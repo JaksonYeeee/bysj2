@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <h3 class="mb-4"><i class="fas fa-cog"></i> 管理员后台</h3>
+    
+    <!-- 统计卡片 -->
+    <div class="row mb-4">
+        <div class="col-md-2">
+            <div class="card text-white bg-primary">
+                <div class="card-body text-center">
+                    <h5>总用户</h5>
+                    <h2>{{ stats.total_users }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                    <h5>救助站</h5>
+                    <h2>{{ stats.total_stations }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card text-white bg-warning">
+                <div class="card-body text-center">
+                    <h5>总宠物</h5>
+                    <h2>{{ stats.total_pets }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card text-white bg-info">
+                <div class="card-body text-center">
+                    <h5>待领养</h5>
+                    <h2>{{ stats.available_pets }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card text-white bg-secondary">
+                <div class="card-body text-center">
+                    <h5>已领养</h5>
+                    <h2>{{ stats.adopted_pets }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card text-white bg-danger">
+                <div class="card-body text-center">
+                    <h5>待处理申请</h5>
+                    <h2>{{ stats.pending_applications }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 用户管理 -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5><i class="fas fa-users"></i> 用户管理</h5>
+        </div>
+        <div class="card-body">
+            <!-- 用户筛选栏 -->
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <select class="form-select" id="userTypeFilter">
+                        <option value="all">全部用户</option>
+                        <option value="adopter">领养人</option>
+                        <option value="station">救助站</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" class="form-control" id="userSearchInput" placeholder="搜索用户名/姓名/手机号">
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary" onclick="filterUsers()">搜索</button>
+                    <button class="btn btn-outline-secondary" onclick="resetUsers()">重置</button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="userTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th><th>用户名</th><th>姓名/站名</th><th>手机</th>
+                            <th>类型</th><th>状态</th><th>注册时间</th><th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr class="user-row" data-type="{{ user.user_type }}">
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.real_name }}{% if user.station_name %}<br><small class="text-muted">{{ user.station_name }}</small>{% endif %}</td>
+                            <td>{{ user.phone }}</td>
+                            <td>
+                                {% if user.user_type == 'adopter' %}领养人
+                                {% elif user.user_type == 'station' %}救助站{% endif %}
+                            </td>
+                            <td>
+                                <span class="badge {% if user.status == 'active' %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {{ user.status }}
+                                </span>
+                            </td>
+                            <td>{{ user.register_time[:10] }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('update_user_status', user_id=user.id) }}" style="display:inline;">
+                                    <select name="status" class="form-select form-select-sm d-inline-block w-auto">
+                                        <option value="active" {% if user.status == 'active' %}selected{% endif %}>启用</option>
+                                        <option value="inactive" {% if user.status == 'inactive' %}selected{% endif %}>禁用</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-primary">更新</button>
+                                </form>
+                                
+                                {# 如果是救助站，显示编辑按钮 #}
+                                {% if user.user_type == 'station' %}
+                                <button type="button" class="btn btn-sm btn-info mt-1" onclick="openEditStationModal('{{ user.id }}', '{{ user.station_name|default('') }}', '{{ user.station_phone|default('') }}', '{{ user.station_address|default('') }}', '{{ user.description|default('') }}')">
+                                    <i class="fas fa-edit"></i> 编辑救助站
+                                </button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 宠物信息 -->
+    <div class="card">
+        <div class="card-header bg-success text-white">
+            <h5><i class="fas fa-paw"></i> 宠物信息</h5>
+        </div>
+        <div class="card-body">
+            <!-- 宠物筛选栏 -->
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <select class="form-select" id="petStatusFilter">
+                        <option value="all">全部状态</option>
+                        <option value="available">待领养</option>
+                        <option value="pending">申请中</option>
+                        <option value="adopted">已领养</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="petTypeFilter">
+                        <option value="all">全部类型</option>
+                        <option value="狗狗">狗狗</option>
+                        <option value="猫猫">猫猫</option>
+                        <option value="兔子">兔子</option>
+                        <option value="仓鼠">仓鼠</option>
+                        <option value="鸟类">鸟类</option>
+                        <option value="乌龟">乌龟</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" class="form-control" id="petSearchInput" placeholder="搜索宠物名称">
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary" onclick="filterPets()">搜索</button>
+                    <button class="btn btn-outline-secondary" onclick="resetPets()">重置</button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="petTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th><th>名称</th><th>类型</th><th>品种</th>
+                            <th>救助站</th><th>状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pet in pets %}
+                        <tr class="pet-row" data-status="{{ pet.status }}" data-type="{{ pet.pet_type }}">
+                            <td>{{ pet.id }}</td>
+                            <td>{{ pet.pet_name }}</td>
+                            <td>{{ pet.pet_type }}</td>
+                            <td>{{ pet.breed }}</td>
+                            <td>{{ pet.station_name }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if pet.status == 'available' %}bg-success
+                                    {% elif pet.status == 'pending' %}bg-warning
+                                    {% elif pet.status == 'adopted' %}bg-secondary{% endif %}">
+                                    {% if pet.status == 'available' %}待领养
+                                    {% elif pet.status == 'pending' %}申请中
+                                    {% elif pet.status == 'adopted' %}已领养
+                                    {% else %}{{ pet.status }}{% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 用户筛选
+function filterUsers() {
+    var typeFilter = document.getElementById('userTypeFilter').value;
+    var searchText = document.getElementById('userSearchInput').value.toLowerCase();
+    var rows = document.querySelectorAll('#userTable .user-row');
+    
+    rows.forEach(function(row) {
+        var userType = row.getAttribute('data-type');
+        var userName = row.cells[1].innerText.toLowerCase();
+        var userRealName = row.cells[2].innerText.toLowerCase();
+        var userPhone = row.cells[3].innerText.toLowerCase();
+        
+        var typeMatch = (typeFilter === 'all' || userType === typeFilter);
+        var searchMatch = (searchText === '' || userName.includes(searchText) || userRealName.includes(searchText) || userPhone.includes(searchText));
+        
+        if (typeMatch && searchMatch) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+function resetUsers() {
+    document.getElementById('userTypeFilter').value = 'all';
+    document.getElementById('userSearchInput').value = '';
+    var rows = document.querySelectorAll('#userTable .user-row');
+    rows.forEach(function(row) {
+        row.style.display = '';
+    });
+}
+
+// 宠物筛选
+function filterPets() {
+    var statusFilter = document.getElementById('petStatusFilter').value;
+    var typeFilter = document.getElementById('petTypeFilter').value;
+    var searchText = document.getElementById('petSearchInput').value.toLowerCase();
+    var rows = document.querySelectorAll('#petTable .pet-row');
+    
+    rows.forEach(function(row) {
+        var petStatus = row.getAttribute('data-status');
+        var petType = row.getAttribute('data-type');
+        var petName = row.cells[1].innerText.toLowerCase();
+        
+        var statusMatch = (statusFilter === 'all' || petStatus === statusFilter);
+        var typeMatch = (typeFilter === 'all' || petType === typeFilter);
+        var searchMatch = (searchText === '' || petName.includes(searchText));
+        
+        if (statusMatch && typeMatch && searchMatch) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+function resetPets() {
+    document.getElementById('petStatusFilter').value = 'all';
+    document.getElementById('petTypeFilter').value = 'all';
+    document.getElementById('petSearchInput').value = '';
+    var rows = document.querySelectorAll('#petTable .pet-row');
+    rows.forEach(function(row) {
+        row.style.display = '';
+    });
+}
+
+// 编辑救助站弹窗
+function openEditStationModal(userId, stationName, stationPhone, stationAddress, description) {
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    
+    var modalHtml = '<div id="editStationModal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:10000;">' +
+        '<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:white; padding:20px; border-radius:15px; width:450px;">' +
+        '<h5 class="text-info"><i class="fas fa-building"></i> 编辑救助站信息</h5>' +
+        '<form method="POST" action="/admin/update_station/' + userId + '">' +
+        '<div class="mb-3">' +
+        '<label>救助站名称</label>' +
+        '<input type="text" class="form-control" name="station_name" value="' + escapeHtml(stationName) + '" required>' +
+        '</div>' +
+        '<div class="mb-3">' +
+        '<label>救助站电话</label>' +
+        '<input type="tel" class="form-control" name="station_phone" value="' + escapeHtml(stationPhone) + '" required>' +
+        '</div>' +
+        '<div class="mb-3">' +
+        '<label>救助站地址</label>' +
+        '<input type="text" class="form-control" name="station_address" value="' + escapeHtml(stationAddress) + '" required>' +
+        '</div>' +
+        '<div class="mb-3">' +
+        '<label>救助站简介</label>' +
+        '<textarea class="form-control" name="description" rows="3">' + escapeHtml(description) + '</textarea>' +
+        '</div>' +
+        '<button type="submit" class="btn btn-primary">保存修改</button>' +
+        '<button type="button" class="btn btn-secondary" onclick="closeEditStationModal()">取消</button>' +
+        '</form>' +
+        '</div>' +
+        '</div>';
+    
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+}
+
+function closeEditStationModal() {
+    var modal = document.getElementById('editStationModal');
+    if (modal) modal.remove();
+}
+</script>
+{% endblock %}

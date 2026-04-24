@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="max-width: 700px; margin-top: 50px;">
+    <div class="card shadow">
+        <div class="card-header text-white text-center" style="background: #e74c3c;">
+            <h4><i class="fas fa-user-plus"></i> 用户注册</h4>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label">用户类型 <span class="text-danger">*</span></label>
+                    <select class="form-select" id="user_type" name="user_type" onchange="toggleFields()" required>
+                        <option value="adopter">领养人</option>
+                        <option value="station">救助站</option>
+                    </select>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" id="realNameLabel">真实姓名 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="real_name" required 
+                               minlength="2" maxlength="5" 
+                               pattern="[\u4e00-\u9fa5a-zA-Z]+" 
+                               title="只能输入中文或英文，2-5个字符">
+                        <small class="text-muted">2-5个字符（中文或英文）</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">登录用户名 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="username" required 
+       minlength="2" maxlength="10" pattern="[a-zA-Z0-9_\u4e00-\u9fa5]+" 
+       title="只能输入中文、字母、数字、下划线，2-10个字符">
+                        <small class="text-muted">2-10个字符（中文、字母、数字、下划线）</small>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">密码 <span class="text-danger">*</span></label>
+                    <input type="password" class="form-control" name="password" id="password" required 
+                           minlength="6" maxlength="10" 
+                           pattern="(?=.*[A-Za-z])(?=.*\d)|(?=.*[A-Za-z])(?=.*[!@#$%^&*])|(?=.*\d)(?=.*[!@#$%^&*])" 
+                           title="密码长度6-10位，必须包含字母、数字、符号中的至少两种">
+                    <small class="text-muted">6-10个字符，必须包含字母、数字、符号中的至少两种</small>
+                    <div id="passwordStrength" class="mt-1"></div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">手机号 <span class="text-danger">*</span></label>
+                    <input type="tel" class="form-control" name="phone" required 
+                           pattern="1[3-9]\d{9}" 
+                           title="请输入11位手机号码">
+                    <small class="text-muted">11位手机号码</small>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">地址</label>
+                    <input type="text" class="form-control" name="address" maxlength="100">
+                </div>
+                
+                <!-- 实名认证 -->
+                <div id="id_card_field" class="mb-3">
+                    <label class="form-label">身份证号 <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="id_card" id="id_card" 
+                           placeholder="18位身份证号码" maxlength="18">
+                    <small class="text-muted">领养人和救助站必须进行实名认证</small>
+                </div>
+                
+                <!-- 救助站专属字段 -->
+                <div id="station_fields" style="display: none;">
+                    <hr>
+                    <h5 class="mb-3">救助站信息</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">救助站名称 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="station_name" maxlength="50">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">救助站电话 <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" name="station_phone" pattern="[\d\-]+" title="请输入电话号码">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">救助站地址 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="station_address" maxlength="100">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">救助站简介</label>
+                        <textarea class="form-control" name="description" rows="2" maxlength="200"></textarea>
+                        <small class="text-muted">最多200个字符</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">许可证号</label>
+                        <input type="text" class="form-control" name="license_no" maxlength="30">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100">注册</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleFields() {
+    var userType = document.getElementById('user_type').value;
+    var stationFields = document.getElementById('station_fields');
+    var idCardField = document.getElementById('id_card_field');
+    var realNameLabel = document.getElementById('realNameLabel');
+    
+    if (userType === 'station') {
+        stationFields.style.display = 'block';
+        idCardField.style.display = 'block';
+        realNameLabel.innerHTML = '负责人姓名 <span class="text-danger">*</span>';
+        document.querySelector('input[name="station_name"]').required = true;
+        document.querySelector('input[name="station_phone"]').required = true;
+        document.querySelector('input[name="station_address"]').required = true;
+    } else {
+        stationFields.style.display = 'none';
+        idCardField.style.display = 'block';
+        realNameLabel.innerHTML = '真实姓名 <span class="text-danger">*</span>';
+        document.querySelector('input[name="station_name"]').required = false;
+        document.querySelector('input[name="station_phone"]').required = false;
+        document.querySelector('input[name="station_address"]').required = false;
+    }
+}
+
+// 身份证格式实时校验
+document.getElementById('id_card').addEventListener('input', function(e) {
+    var idCard = e.target.value;
+    var pattern = /^[1-9]\d{5}(18|19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}[\dXx]$/;
+    if (idCard && !pattern.test(idCard)) {
+        e.target.setCustomValidity('身份证号格式不正确');
+    } else {
+        e.target.setCustomValidity('');
+    }
+});
+
+// 密码强度检测
+document.getElementById('password').addEventListener('input', function(e) {
+    var password = e.target.value;
+    var strengthDiv = document.getElementById('passwordStrength');
+    
+    var hasLetter = /[A-Za-z]/.test(password);
+    var hasNumber = /\d/.test(password);
+    var hasSymbol = /[!@#$%^&*]/.test(password);
+    
+    var typesCount = (hasLetter ? 1 : 0) + (hasNumber ? 1 : 0) + (hasSymbol ? 1 : 0);
+    
+    if (password.length === 0) {
+        strengthDiv.innerHTML = '';
+        strengthDiv.className = '';
+    } else if (password.length < 6) {
+        strengthDiv.innerHTML = '⚠️ 密码长度不足6位';
+        strengthDiv.className = 'text-danger';
+    } else if (typesCount < 2) {
+        strengthDiv.innerHTML = '❌ 请包含字母、数字、符号中的至少两种';
+        strengthDiv.className = 'text-danger';
+    } else {
+        strengthDiv.innerHTML = '✅ 密码强度符合要求';
+        strengthDiv.className = 'text-success';
+    }
+});
+</script>
+{% endblock %}
